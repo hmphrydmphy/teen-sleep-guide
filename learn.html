@@ -5,10 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn · Teen Sleep Guide</title>
 <meta name="description" content="Five short topics on teen sleep, each with its sources.">
+<meta name="theme-color" content="#0E1330" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F2FF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Learn · Teen Sleep Guide">
+<meta property="og:description" content="Five short topics on teen sleep, each with its sources.">
+<meta property="og:image" content="https://hmphrydmphy.github.io/teen-sleep-guide/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-page="learn">
 <a class="skip" href="#main">Skip to content</a>
@@ -16,7 +24,7 @@
 <header id="site-header"></header>
 
 <div class="layout">
-<nav class="side" aria-label="Topics">
+<nav class="side side-nav" aria-label="Topics">
   <div class="side-title">Topics</div>
   <a href="#topic-1">1. Sleep in teens</a>
   <a href="#topic-2">2. Not getting enough</a>
@@ -29,7 +37,7 @@
 <main class="content" id="main">
 
 <!-- ===================== TOPIC 1 ===================== -->
-<article class="topic" id="topic-1">
+<article class="topic" id="topic-1" style="--t:var(--t1)">
   <header>
     <div class="eyebrow">Topic 1 · Sleep in teens</div>
     <h1>What sleep does, and why sleeping early is hard</h1>
@@ -102,7 +110,7 @@
 </article>
 
 <!-- ===================== TOPIC 2 ===================== -->
-<article class="topic" id="topic-2">
+<article class="topic" id="topic-2" style="--t:var(--t2)">
   <header>
     <div class="eyebrow">Topic 2 · Sleep deprivation</div>
     <h1>When you don't get enough sleep</h1>
@@ -152,7 +160,18 @@
   <section class="block">
     <h2>It can become a cycle</h2>
     <p>Sleep and mental health can influence each other:</p>
-    <ol class="cycle">
+    <svg class="cycle-svg" viewBox="0 0 340 340" role="img" aria-label="A loop: stress or anxiety makes it harder to relax and fall asleep, which leads to not enough sleep, which makes it harder to manage emotions and stress, which leads back to stress or anxiety">
+      <rect x="1" y="20" width="150" height="70" rx="14"/><text x="76" y="50">Stress or</text><text x="76" y="69">anxiety</text>
+      <rect x="189" y="20" width="150" height="70" rx="14"/><text x="264" y="50">Harder to relax</text><text x="264" y="69">and fall asleep</text>
+      <rect x="189" y="250" width="150" height="70" rx="14"/><text x="264" y="280">Not enough</text><text x="264" y="299">sleep</text>
+      <rect x="1" y="250" width="150" height="70" rx="14"/><text x="76" y="280">Harder to manage</text><text x="76" y="299">emotions and stress</text>
+      <line x1="155" y1="55" x2="178" y2="55"/><polygon points="176,48 187,55 176,62"/>
+      <line x1="264" y1="94" x2="264" y2="238"/><polygon points="257,236 264,247 271,236"/>
+      <line x1="185" y1="285" x2="162" y2="285"/><polygon points="164,278 153,285 164,292"/>
+      <line x1="76" y1="246" x2="76" y2="102"/><polygon points="69,104 76,93 83,104"/>
+      <text class="cycle-mid" x="170" y="165">The cycle</text><text class="cycle-mid" x="170" y="183">can continue</text>
+    </svg>
+    <ol class="cycle sr-only">
       <li>A teenager experiences stress or anxiety.</li>
       <li>Those feelings make it harder to relax and fall asleep.</li>
       <li>The teenager does not get enough sleep.</li>
@@ -218,7 +237,7 @@
 </article>
 
 <!-- ===================== TOPIC 3 ===================== -->
-<article class="topic" id="topic-3">
+<article class="topic" id="topic-3" style="--t:var(--t3)">
   <header>
     <div class="eyebrow">Topic 3 · Your body clock</div>
     <h1>Understanding your body clock, and fixing your schedule</h1>
@@ -232,12 +251,13 @@
 
   <section class="block">
     <h2>A day on your body clock</h2>
-    <div class="grid">
+    <div class="card figure" id="day-dial"><div class="grid" style="flex:1">
       <div class="card"><h3>Morning: wake up</h3><p>Natural light tells your brain the day has begun. It supports alertness and helps regulate your sleep schedule.</p></div>
       <div class="card"><h3>Daytime: stay alert</h3><p>Your body keeps you awake. Physical activity and regular routines support your sleep-wake cycle.</p></div>
       <div class="card"><h3>Evening: wind down</h3><p>As it gets darker, your internal clock prepares your body for sleep. Melatonin production rises according to your biological timing.</p></div>
       <div class="card"><h3>Night: sleep</h3><p>Your body moves through different sleep stages that support memory, recovery and overall health.</p></div>
-    </div>
+    </div></div>
+    <p class="small muted">The times on the dial are a simplified example. Real timing differs from person to person.</p>
   </section>
 
   <section class="block">
@@ -319,7 +339,7 @@
 </article>
 
 <!-- ===================== TOPIC 4 ===================== -->
-<article class="topic" id="topic-4">
+<article class="topic" id="topic-4" style="--t:var(--t4)">
   <header>
     <div class="eyebrow">Topic 4 · Falling asleep</div>
     <h1>How to fall asleep faster when you can't sleep</h1>
@@ -377,7 +397,7 @@
 </article>
 
 <!-- ===================== TOPIC 5 ===================== -->
-<article class="topic" id="topic-5">
+<article class="topic" id="topic-5" style="--t:var(--t5)">
   <header>
     <div class="eyebrow">Topic 5 · Waking up</div>
     <h1>Why waking up is so hard</h1>
@@ -427,6 +447,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

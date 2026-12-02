@@ -44,6 +44,7 @@ const PAGES = [
   ["plan.html", "Bedtime planner", "plan"],
 ];
 const MOON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+const MENU = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 
 function renderChrome() {
   const page = document.body.dataset.page;
@@ -52,22 +53,105 @@ function renderChrome() {
     header.className = "site-header";
     header.innerHTML = `
       <a class="brand" href="index.html">${MOON}<span>${SITE_NAME}</span></a>
-      <nav class="nav" aria-label="Main">
+      <nav class="nav" id="site-nav" aria-label="Main">
         ${PAGES.map(([href, label, id]) =>
           `<a href="${href}"${id === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
       </nav>
-      <a class="btn btn-primary btn-small" href="tonight.html"${page === "tonight" ? ' aria-current="page"' : ""}>Can't sleep?</a>`;
+      <div class="header-actions">
+        <a class="btn btn-primary btn-small" href="tonight.html"${page === "tonight" ? ' aria-current="page"' : ""}>Can't sleep?</a>
+        <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">${MENU}</button>
+      </div>`;
+    // On phones the page links hide behind the menu button.
+    const btn = $(".menu-btn", header), nav = $("#site-nav", header);
+    btn.addEventListener("click", () => {
+      const open = nav.classList.toggle("is-open");
+      btn.setAttribute("aria-expanded", String(open));
+    });
   }
   const footer = $("#site-footer");
   if (footer) {
     footer.className = "site-footer";
     footer.innerHTML = `
       <span>An educational student project, not medical advice. If sleep problems keep happening, talk to a parent, school nurse or doctor.</span>
-      <a href="learn.html#sources">All sources</a>`;
+      <a class="text-link" href="learn.html#sources">All sources</a>`;
   }
 }
 
-/* ---------- Learn: show one topic at a time ---------- */
+/* ---------- 24-hour dial diagram ----------
+   Midnight is at the top and time runs clockwise. Each arc is { from, to, color } in minutes. */
+function dialSVG(arcs, centerText, label) {
+  const C = 150, R = 96;
+  const point = (mins, rad) => {
+    const a = (mins / 1440) * 2 * Math.PI;
+    return [(C + rad * Math.sin(a)).toFixed(1), (C - rad * Math.cos(a)).toFixed(1)];
+  };
+  const paths = arcs.map(({ from, to, color }) => {
+    const span = wrapDay(to - from);
+    const [x1, y1] = point(from, R), [x2, y2] = point(to, R);
+    return `<path class="arc" stroke="${color}" d="M${x1} ${y1} A${R} ${R} 0 ${span > 720 ? 1 : 0} 1 ${x2} ${y2}"/>`;
+  }).join("");
+  const hours = [[0, "12 AM"], [360, "6 AM"], [720, "12 PM"], [1080, "6 PM"]].map(([m, t]) => {
+    const [x, y] = point(m, R + 34);
+    return `<text x="${x}" y="${y}">${t}</text>`;
+  }).join("");
+  return `<svg class="dial" viewBox="0 0 300 300" role="img" aria-label="${label}">
+    <circle class="ring" cx="${C}" cy="${C}" r="${R}"/>${paths}${hours}
+    <text class="dial-center" x="${C}" y="${C}">${centerText}</text></svg>`;
+}
+const legendHTML = (items) =>
+  `<ul class="legend">${items.map(([color, html]) => `<li><i style="background:${color}"></i><span>${html}</span></li>`).join("")}</ul>`;
+
+/* ---------- Home: 100 dots, 24 lit ---------- */
+function initDots() {
+  $$(".dots[data-lit]").forEach((box) => {
+    const lit = Number(box.dataset.lit);
+    box.innerHTML = Array.from({ length: 100 }, (_, i) => `<span${i < lit ? ' class="is-lit"' : ""}></span>`).join("");
+  });
+}
+
+/* ---------- Learn: one topic at a time, with collapsible sections ---------- */
+function enhanceTopic(topic) {
+  const blocks = $$(":scope > section.block", topic).filter((b) => $(":scope > h2", b));
+  if (blocks.length < 2) return;
+  const phone = window.matchMedia("(max-width: 760px)").matches;
+  const toc = document.createElement("nav");
+  toc.className = "toc";
+  toc.setAttribute("aria-label", "On this page");
+  toc.innerHTML = '<span class="toc-label">On this page</span>';
+  const all = [];
+
+  blocks.forEach((block, i) => {
+    const h2 = $(":scope > h2", block);
+    const details = document.createElement("details");
+    details.className = "block-d";
+    details.open = !phone || i === 0;   // on phones only the first section starts open
+    const summary = document.createElement("summary");
+    summary.append(h2);
+    const body = document.createElement("div");
+    body.className = "block";
+    body.append(...block.childNodes);
+    details.append(summary, body);
+    block.replaceWith(details);
+    all.push(details);
+
+    const jump = document.createElement("button");
+    jump.type = "button";
+    jump.textContent = h2.textContent;
+    jump.addEventListener("click", () => { details.open = true; details.scrollIntoView(); });
+    toc.append(jump);
+  });
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "toc-all";
+  const label = () => { toggle.textContent = all.every((d) => d.open) ? "Close all" : "Open all"; };
+  toggle.addEventListener("click", () => { const open = !all.every((d) => d.open); all.forEach((d) => { d.open = open; }); label(); });
+  all.forEach((d) => d.addEventListener("toggle", label));
+  label();
+  toc.append(toggle);
+  $(":scope > header", topic).after(toc);
+}
+
 function initLearn() {
   const topics = $$(".topic");
   if (!topics.length) return;
@@ -87,13 +171,32 @@ function initLearn() {
     });
   }
 
+  // The body clock dial in topic 3. Times are a simplified example.
+  const day = $("#day-dial");
+  if (day) {
+    const parts = [
+      [360, 540, "var(--t3)", "<b>Morning: wake up.</b> Natural light tells your brain the day has begun."],
+      [540, 1080, "var(--t5)", "<b>Daytime: stay alert.</b> Activity and routines support your sleep-wake cycle."],
+      [1080, 1320, "var(--t4)", "<b>Evening: wind down.</b> As it gets darker, melatonin production rises."],
+      [1320, 360, "var(--t1)", "<b>Night: sleep.</b> Sleep stages support memory, recovery and health."],
+    ];
+    day.innerHTML =
+      dialSVG(parts.map(([from, to, color]) => ({ from, to, color })), "24 hours",
+        "A 24-hour clock divided into morning, daytime, evening and night") +
+      legendHTML(parts.map(([, , color, html]) => [color, html]));
+  }
+
+  topics.forEach(enhanceTopic);
+
   function show() {
     const id = location.hash.slice(1);
     const active = topics.find((t) => t.id === id) || topics[0];
     topics.forEach((t) => t.classList.toggle("is-active", t === active));
-    $$(".side a").forEach((a) => {
-      if (a.getAttribute("href") === "#" + active.id) a.setAttribute("aria-current", "true");
-      else a.removeAttribute("aria-current");
+    $$(".side-nav a").forEach((a) => {
+      if (a.getAttribute("href") === "#" + active.id) {
+        a.setAttribute("aria-current", "true");
+        a.scrollIntoView({ block: "nearest", inline: "center" });
+      } else a.removeAttribute("aria-current");
     });
     document.title = `${$("h1", active).textContent} · ${SITE_NAME}`;
   }
@@ -119,16 +222,17 @@ function initChecks() {
   });
 }
 
-/* ---------- Body clock quiz ---------- */
+/* ---------- Body clock quiz ----------
+   Each option is [label, score, a rough clock time used only to draw the result dial]. */
 const QUESTIONS = [
   { short: "When do you naturally start feeling sleepy?",
     q: "When do you naturally start feeling sleepy?",
     hint: "Think about nights when nothing is keeping you up.",
-    options: [["Before 10 PM", 0], ["10 to 11 PM", 1], ["11 PM to midnight", 2], ["After midnight", 3]] },
+    options: [["Before 10 PM", 0, 1290], ["10 to 11 PM", 1, 1350], ["11 PM to midnight", 2, 1410], ["After midnight", 3, 30]] },
   { short: "When do you wake up without an alarm?",
     q: "On a free day, when do you wake up without an alarm?",
     hint: "Think about weekends or holidays, not school days.",
-    options: [["Before 7 AM", 0], ["7 to 9 AM", 1], ["9 to 11 AM", 2], ["After 11 AM", 3]] },
+    options: [["Before 7 AM", 0, 390], ["7 to 9 AM", 1, 480], ["9 to 11 AM", 2, 600], ["After 11 AM", 3, 690]] },
   { short: "More energy in the morning or the evening?",
     q: "When do you feel most energetic?",
     hint: "Go with what is true most days.",
@@ -191,9 +295,10 @@ function initQuiz() {
   }
 
   function renderResult() {
-    const score = (i) => QUESTIONS[i].options[answers[i]][1];
+    const option = (i) => QUESTIONS[i].options[answers[i]];
+    const score = (i) => option(i)[1];
     // Lower-case only the first letter so "AM" and "PM" stay capitalised.
-    const label = (i) => { const t = QUESTIONS[i].options[answers[i]][0]; return t[0].toLowerCase() + t.slice(1); };
+    const label = (i) => { const t = option(i)[0]; return t[0].toLowerCase() + t.slice(1); };
     const clock = score(0) + score(1) + score(2);   // 0 to 9: higher = later
     const debt = score(3) + score(4);               // 0 to 4: higher = more signs of lost sleep
 
@@ -215,11 +320,15 @@ function initQuiz() {
         <h1 class="result-title" id="quiz-q" tabindex="-1">${type[0]}</h1>
         <p class="lead">${type[1]}</p>
       </div>
-      <div class="grid">
-        <div class="card"><h3>What you told us</h3>
-          <p>You start feeling sleepy <strong>${label(0)}</strong> and wake up without an alarm <strong>${label(1)}</strong>.</p></div>
-        <div class="card"><h3>School-week sleep</h3><p>${debtText}</p></div>
+      <div class="card figure">
+        ${dialSVG([{ from: option(0)[2], to: option(1)[2], color: "var(--blue)" }], "Free day",
+          `Your free-day sleep on a 24-hour clock: sleepy ${label(0)}, awake ${label(1)}`)}
+        ${legendHTML([
+          ["var(--blue)", `<b>Your free-day sleep, roughly.</b> You start feeling sleepy <b>${label(0)}</b> and wake up without an alarm <b>${label(1)}</b>.`],
+          ["var(--line)", "The rest of the ring is time awake."],
+        ])}
       </div>
+      <div class="card"><h3>School-week sleep</h3><p>${debtText}</p></div>
       <div class="callout">This is an estimate based on your own answers. It does not medically measure your circadian rhythm.</div>
       <div class="row">
         <a class="btn btn-primary" href="plan.html">Plan my bedtime</a>
@@ -229,10 +338,11 @@ function initQuiz() {
     $("#quiz-again").addEventListener("click", () => { answers = []; store.set("quiz", answers); step = 0; render(true); });
   }
 
-  function render(focus) {
+  function render(moved) {
     if (step >= QUESTIONS.length) renderResult(); else renderQuestion();
     renderList();
-    if (focus) $("#quiz-q").focus();
+    root.classList.toggle("slide-in", Boolean(moved));
+    if (moved) $("#quiz-q").focus({ preventScroll: true });
   }
   render(false);
 }
@@ -245,42 +355,65 @@ function initPlanner() {
   if (!wake) return;
   const now = $("#now"), step = $("#step");
   const saved = store.get("plan", null);
-  if (saved) { wake.value = saved.wake; now.value = saved.now; step.value = saved.step; }
+  let stage = 0;   // which stage of the plan you have marked as "I'm here"
+  if (saved) { wake.value = saved.wake; now.value = saved.now; step.value = saved.step; stage = saved.stage || 0; }
 
-  function update() {
+  // The night bar runs from 6 PM to 12 PM the next day (18 hours).
+  const pos = (mins) => Math.min(100, (wrapDay(mins - 1080) / 1080) * 100);
+  const span = (from, to) => `left:${pos(from).toFixed(1)}%;width:${Math.max(0, pos(to) - pos(from)).toFixed(1)}%`;
+
+  function update(keepStage) {
     if (!wake.value || !now.value) return;
-    store.set("plan", { wake: wake.value, now: now.value, step: step.value });
+    if (!keepStage) stage = 0;
     const wakeM = toMinutes(wake.value), nowM = toMinutes(now.value), stepM = Number(step.value);
     const current = wrapDay(wakeM - nowM);          // sleep you get now, in minutes
     const goal = wakeM - MIN_SLEEP;                 // latest time that still gives 8 hours
 
     $("#window").textContent = `${formatTime(wakeM - MAX_SLEEP)} and ${formatTime(goal)}`;
-    const status = $("#status"), stages = $("#stages"), note = $("#stages-note");
+    $("#night").innerHTML = `
+      <div class="timeline-scale"><span>6 PM</span><span>9 PM</span><span>12 AM</span><span>3 AM</span><span>6 AM</span><span>9 AM</span><span>12 PM</span></div>
+      <div class="night-label"><b>Now:</b> asleep ${formatTime(nowM)} to ${formatTime(wakeM)}</div>
+      <div class="night-track"><span class="night-now" style="${span(nowM, wakeM)}"></span></div>
+      <div class="night-label"><b>Goal:</b> asleep by ${formatTime(goal)} at the latest</div>
+      <div class="night-track"><span class="night-goal-wide" style="${span(wakeM - MAX_SLEEP, wakeM)}"></span><span class="night-goal" style="${span(goal, wakeM)}"></span></div>`;
 
+    const status = $("#status"), stages = $("#stages"), note = $("#stages-note");
     if (current >= MIN_SLEEP) {
       status.innerHTML = current > MAX_SLEEP
         ? `Right now you get about <strong>${formatDuration(current)}</strong>, which is above the 8 to 10 hour range.`
         : `Right now you get about <strong>${formatDuration(current)}</strong>. You are already in the 8 to 10 hour range.`;
-      stages.innerHTML = `<li class="is-goal"><span>Keep it steady</span><span>${formatTime(nowM)}</span></li>`;
+      stages.innerHTML = `<li><div class="stage is-goal"><span>Keep it steady</span><span>${formatTime(nowM)}</span></div></li>`;
       note.textContent = "No shift needed. Keeping the same sleep and wake times every day, weekends too, is what matters now.";
+      store.set("plan", { wake: wake.value, now: now.value, step: step.value, stage: 0 });
       return;
     }
 
     const gap = MIN_SLEEP - current;
     status.innerHTML = `Right now you get about <strong>${formatDuration(current)}</strong>. Gap to close: <strong>${formatDuration(gap)}</strong>.`;
     const count = Math.ceil(gap / stepM);
+    stage = Math.min(stage, count - 1);
     let html = "";
-    for (let i = 1; i <= count; i++) {
-      const t = i === count ? goal : nowM - i * stepM;
-      const cls = i === count ? "is-goal" : i === 1 ? "is-now" : "";
-      const name = i === count ? `Stage ${i} · goal` : i === 1 ? "Stage 1 · start here" : `Stage ${i}`;
-      html += `<li class="${cls}"><span>${name}</span><span>${formatTime(t)}</span></li>`;
+    for (let i = 0; i < count; i++) {
+      const last = i === count - 1;
+      const t = last ? goal : nowM - (i + 1) * stepM;
+      const cls = ["stage", last ? "is-goal" : "", i < stage ? "is-done" : ""].join(" ").trim();
+      const name = `Stage ${i + 1}${last ? " · goal" : ""}${i === stage ? " · I'm here" : ""}`;
+      html += `<li><button type="button" class="${cls}" aria-pressed="${i === stage}" data-i="${i}"><span>${name}</span><span>${formatTime(t)}</span></button></li>`;
     }
     stages.innerHTML = html;
-    note.textContent = "Move to the next stage only when the current one feels normal. There is no need to rush.";
+    note.textContent = "Tap the stage you are on. Move to the next one only when the current one feels normal.";
+    store.set("plan", { wake: wake.value, now: now.value, step: step.value, stage });
   }
-  [wake, now, step].forEach((el) => el.addEventListener("input", update));
-  update();
+
+  $("#stages").addEventListener("click", (e) => {
+    const btn = e.target.closest("button.stage");
+    if (!btn) return;
+    stage = Number(btn.dataset.i);
+    update(true);
+    $(`#stages button[data-i="${stage}"]`).focus();
+  });
+  [wake, now, step].forEach((el) => el.addEventListener("input", () => update(false)));
+  update(true);
 }
 
 /* ---------- Checklists (reset each day) ---------- */
@@ -299,35 +432,40 @@ function initChecklists() {
   });
 }
 
-/* ---------- Breathing guide ---------- */
+/* ---------- Breathing guide: six slow breaths, about one minute ---------- */
+const BREATHS = 6, IN_MS = 4000, OUT_MS = 6000;
+
 function initBreath() {
   const dot = $("#breath-dot");
   if (!dot) return;
-  const btn = $("#breath-btn"), live = $("#breath-live");
+  const btn = $("#breath-btn"), count = $("#breath-count");
   let timer = null;
 
-  function phase(isIn) {
+  function phase(isIn, n) {
+    if (isIn && n > BREATHS) return finish();
     dot.classList.toggle("is-in", isIn);
     dot.classList.toggle("is-out", !isIn);
     dot.textContent = isIn ? "Breathe in" : "Breathe out";
-    live.textContent = dot.textContent;
-    timer = setTimeout(() => phase(!isIn), isIn ? 4000 : 6000);
+    count.textContent = `Breath ${n} of ${BREATHS}`;
+    timer = setTimeout(() => phase(!isIn, isIn ? n : n + 1), isIn ? IN_MS : OUT_MS);
   }
-  function stop() {
+  function reset(dotText, countText) {
     clearTimeout(timer); timer = null;
     dot.classList.remove("is-in", "is-out");
-    dot.textContent = "Ready";
-    live.textContent = "";
-    btn.textContent = "Start breathing guide";
+    dot.textContent = dotText;
+    count.textContent = countText;
+    btn.textContent = dotText === "Done" ? "Go again" : "Start breathing guide";
   }
+  const finish = () => reset("Done", "Nice. Notice how your body feels now.");
   btn.addEventListener("click", () => {
-    if (timer) return stop();
+    if (timer) return reset("Ready", "");
     btn.textContent = "Stop";
-    phase(true);
+    phase(true, 1);
   });
 }
 
 renderChrome();
+initDots();
 initLearn();
 initChecks();
 initQuiz();

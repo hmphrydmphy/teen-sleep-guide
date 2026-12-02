@@ -5,10 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Can't sleep? · Teen Sleep Guide</title>
 <meta name="description" content="A slow breathing guide and a quick bedroom checklist for nights when you can't sleep.">
+<meta name="theme-color" content="#0E1330" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F2FF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Can't sleep? · Teen Sleep Guide">
+<meta property="og:description" content="A slow breathing guide and a quick bedroom checklist for nights when you can't sleep.">
+<meta property="og:image" content="https://hmphrydmphy.github.io/teen-sleep-guide/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-page="tonight">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,9 +32,9 @@
 <div class="two-col">
   <section class="card breath">
     <div class="breath-ring" aria-hidden="true"><div class="breath-dot" id="breath-dot">Ready</div></div>
+    <p class="breath-count" id="breath-count" aria-live="polite"></p>
     <p class="muted" style="max-width:360px">In gently through your nose, slowly out. Relax your shoulders and jaw. Follow the circle or go at your own comfortable pace. No need to hold your breath.</p>
     <button type="button" class="btn btn-primary" id="breath-btn" style="width:100%;max-width:320px">Start breathing guide</button>
-    <span id="breath-live" aria-live="polite" style="position:absolute;left:-999px"></span>
   </section>
 
   <div class="stack">
@@ -58,6 +66,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>

@@ -5,10 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Teen Sleep Guide · Sleep, explained for teenagers</title>
 <meta name="description" content="What the research says about teen sleep, and what you can do about it tonight.">
+<meta name="theme-color" content="#0E1330" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F2FF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Teen Sleep Guide · Sleep, explained for teenagers">
+<meta property="og:description" content="What the research says about teen sleep, and what you can do about it tonight.">
+<meta property="og:image" content="https://hmphrydmphy.github.io/teen-sleep-guide/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-page="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -29,7 +37,7 @@
   <div class="stat-card">
     <div class="stat-num">24%</div>
     <p style="font-size:18px;line-height:1.45">of high school students get at least 8 hours of sleep on an average school night.</p>
-    <div class="bar" role="img" aria-label="24 out of 100 students get at least 8 hours"><span style="width:24%"></span></div>
+    <div class="dots" data-lit="24" role="img" aria-label="100 dots with 24 lit: 24 out of 100 students get at least 8 hours"></div>
     <div class="row small muted" style="justify-content:space-between">
       <span>Teens aged 13 to 18 need 8 to 10 hours.</span>
       <a href="https://www.cdc.gov/yrbs/youth-health-in-focus/sleep.html">CDC Youth Risk Behavior Survey, 2025</a>
@@ -48,11 +56,11 @@
 <section class="section">
   <h2>Learn</h2>
   <div class="grid">
-    <a class="card topic-card" href="learn.html#topic-1"><span class="num">1</span><span><strong>What sleep does for teens</strong><span>How much you need, and why sleeping early is hard</span></span></a>
-    <a class="card topic-card" href="learn.html#topic-2"><span class="num">2</span><span><strong>When you don't get enough</strong><span>Causes, and effects on mental and physical health</span></span></a>
-    <a class="card topic-card" href="learn.html#topic-3"><span class="num">3</span><span><strong>Your body clock</strong><span>Circadian rhythm and fixing your sleep schedule</span></span></a>
-    <a class="card topic-card" href="learn.html#topic-4"><span class="num">4</span><span><strong>Falling asleep faster</strong><span>Six strategies from pediatric sleep guidance</span></span></a>
-    <a class="card topic-card" href="learn.html#topic-5"><span class="num">5</span><span><strong>Why waking up is so hard</strong><span>Snoozing, sleeping in and sleep inertia</span></span></a>
+    <a class="card topic-card" href="learn.html#topic-1" style="--t:var(--t1)"><span class="num">1</span><span><strong>What sleep does for teens</strong><span>How much you need, and why sleeping early is hard</span></span></a>
+    <a class="card topic-card" href="learn.html#topic-2" style="--t:var(--t2)"><span class="num">2</span><span><strong>When you don't get enough</strong><span>Causes, and effects on mental and physical health</span></span></a>
+    <a class="card topic-card" href="learn.html#topic-3" style="--t:var(--t3)"><span class="num">3</span><span><strong>Your body clock</strong><span>Circadian rhythm and fixing your sleep schedule</span></span></a>
+    <a class="card topic-card" href="learn.html#topic-4" style="--t:var(--t4)"><span class="num">4</span><span><strong>Falling asleep faster</strong><span>Six strategies from pediatric sleep guidance</span></span></a>
+    <a class="card topic-card" href="learn.html#topic-5" style="--t:var(--t5)"><span class="num">5</span><span><strong>Why waking up is so hard</strong><span>Snoozing, sleeping in and sleep inertia</span></span></a>
   </div>
 </section>
 
@@ -80,6 +88,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
