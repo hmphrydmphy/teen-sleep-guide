@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedtime planner · Teen Sleep Guide</title>
+<meta name="description" content="Start from your wake-up time and move your bedtime a little at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="plan">
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header id="site-header"></header>
+
+<main id="main">
+<div class="page-head">
+  <h1>Bedtime planner</h1>
+  <p class="lead">Start from when you have to wake up, then move your bedtime a little at a time.</p>
+</div>
+
+<div class="two-col">
+  <div class="stack">
+    <section class="row" style="gap:16px">
+      <div class="card field"><label for="wake">I have to wake up at</label><input id="wake" type="time" value="06:30"></div>
+      <div class="card field"><label for="now">I usually fall asleep around</label><input id="now" type="time" value="00:30"></div>
+    </section>
+
+    <section class="card card-2 stack" style="gap:14px;padding:28px" aria-live="polite">
+      <p class="muted" style="font-size:15px">For 8 to 10 hours of sleep, aim to be asleep between</p>
+      <div class="window" id="window">8:30 PM and 10:30 PM</div>
+      <p id="status"></p>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:1.25rem;margin-bottom:8px">Daily anchors</h2>
+      <div class="checklist" data-key="anchors">
+        <label><input type="checkbox" name="wake">Same wake-up time, weekends too</label>
+        <label><input type="checkbox" name="sun">Morning sunlight after waking</label>
+        <label><input type="checkbox" name="dim">Dim the lights in the evening</label>
+        <label><input type="checkbox" name="phone">Phone away 1 hour before bed</label>
+        <label><input type="checkbox" name="routine">Wind-down routine</label>
+      </div>
+      <p class="small muted" style="margin-top:8px">Ticks reset each day.</p>
+    </section>
+  </div>
+
+  <section class="stack">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2>Your gradual plan</h2>
+      <label class="row small muted" style="align-items:center;gap:8px">Move earlier by
+        <select id="step"><option value="15">15 min</option><option value="30">30 min</option></select>
+      </label>
+    </div>
+    <ol class="stages" id="stages" aria-live="polite"></ol>
+    <p class="small muted" id="stages-note"></p>
+    <p class="small"><a href="learn.html#topic-3">Does sleeping in on weekends help? Read what the research says</a></p>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

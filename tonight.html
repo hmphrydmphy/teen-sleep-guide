@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can't sleep? · Teen Sleep Guide</title>
+<meta name="description" content="A slow breathing guide and a quick bedroom checklist for nights when you can't sleep.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="tonight">
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header id="site-header"></header>
+
+<main id="main">
+<div class="page-head">
+  <h1>Can't sleep?</h1>
+  <p class="lead">Don't force it. Trying too hard can make you more alert. Start with a minute of slow breathing.</p>
+</div>
+
+<div class="two-col">
+  <section class="card breath">
+    <div class="breath-ring" aria-hidden="true"><div class="breath-dot" id="breath-dot">Ready</div></div>
+    <p class="muted" style="max-width:360px">In gently through your nose, slowly out. Relax your shoulders and jaw. Follow the circle or go at your own comfortable pace. No need to hold your breath.</p>
+    <button type="button" class="btn btn-primary" id="breath-btn" style="width:100%;max-width:320px">Start breathing guide</button>
+    <span id="breath-live" aria-live="polite" style="position:absolute;left:-999px"></span>
+  </section>
+
+  <div class="stack">
+    <section class="card">
+      <h2 style="font-size:1.25rem;margin-bottom:8px">Check your setup</h2>
+      <div class="checklist" data-key="tonight">
+        <label><input type="checkbox" name="phone">Phone is away from my bed</label>
+        <label><input type="checkbox" name="dark">Room is dark or dim</label>
+        <label><input type="checkbox" name="quiet">Room is quiet</label>
+        <label><input type="checkbox" name="cool">Room is comfortably cool</label>
+        <label><input type="checkbox" name="caffeine">No caffeine since lunch</label>
+      </div>
+    </section>
+
+    <section class="card card-2 stack" style="gap:8px">
+      <h3>Still awake after a while?</h3>
+      <p>Get out of bed and do something quiet in dim light, like reading a physical book. Go back to bed when you feel sleepy.</p>
+      <p class="small muted">A technique from cognitive behavioral therapy for insomnia (CBT-I).</p>
+    </section>
+  </div>
+</div>
+
+<section class="stack" style="padding-top:40px">
+  <h2 style="font-size:1.25rem">Quiet things to try</h2>
+  <div class="chips"><span>Read a physical book</span><span>Warm shower</span><span>Calm music</span><span>Journaling</span><span>Gentle stretching</span></div>
+  <p class="small"><a href="learn.html#topic-4">Read all six strategies and their sources</a></p>
+</section>
+</main>
+
+<footer id="site-footer"></footer>
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>
