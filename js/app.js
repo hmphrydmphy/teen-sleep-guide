@@ -44,7 +44,9 @@ const PAGES = [
   ["plan.html", "Bedtime planner", "plan"],
 ];
 const MOON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
-const MENU = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const MOON_SMALL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
+const SUN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>';
+const MENU ='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
 
 function renderChrome() {
   const page = document.body.dataset.page;
@@ -52,15 +54,34 @@ function renderChrome() {
   if (header) {
     header.className = "site-header";
     header.innerHTML = `
-      <a class="brand" href="index.html">${MOON}<span>${SITE_NAME}</span></a>
+      <a class="brand" href="index.html">${MOON}<span>${SITE_NAME.replace(/^(\S+\s)/, '<span class="brand-pre">$1</span>')}</span></a>
       <nav class="nav" id="site-nav" aria-label="Main">
         ${PAGES.map(([href, label, id]) =>
           `<a href="${href}"${id === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
       </nav>
       <div class="header-actions">
         <a class="btn btn-primary btn-small" href="tonight.html"${page === "tonight" ? ' aria-current="page"' : ""}>Can't sleep?</a>
+        <button type="button" class="theme-btn"></button>
         <button type="button" class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">${MENU}</button>
       </div>`;
+    // Night / morning switch. The choice is remembered on this device.
+    const themeBtn = $(".theme-btn", header);
+    const paintTheme = () => {
+      const night = document.documentElement.dataset.theme !== "light";
+      themeBtn.innerHTML = (night ? SUN : MOON_SMALL) + `<span>${night ? "Morning" : "Night"}</span>`;
+      themeBtn.setAttribute("aria-label", night ? "Switch to morning mode" : "Switch to night mode");
+    };
+    themeBtn.addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      store.set("theme", next);
+      paintTheme();
+    });
+    paintTheme();
+    // The header is see-through over the sky and turns solid once you scroll.
+    const stick = () => header.classList.toggle("is-stuck", window.scrollY > 8);
+    window.addEventListener("scroll", stick, { passive: true });
+    stick();
     // On phones the page links hide behind the menu button.
     const btn = $(".menu-btn", header), nav = $("#site-nav", header);
     btn.addEventListener("click", () => {
