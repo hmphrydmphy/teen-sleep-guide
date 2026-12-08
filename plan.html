@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sleep:theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body data-page="plan">
 <a class="skip" href="#main">Skip to content</a>
@@ -49,12 +49,18 @@
         <h2 style="font-size:1.25rem;margin-bottom:4px">Bedtime check-in</h2>
         <p class="muted" style="font-size:15px">Tap when you are heading to bed. See how many nights you manage this week.</p>
       </div>
+      <div class="callout challenge" id="challenge" hidden><span id="challenge-text"></span> <button type="button" class="text-link" id="challenge-clear">Clear</button></div>
       <ol class="week" id="checkin-week"></ol>
       <p id="checkin-count" aria-live="polite" style="font-weight:600"></p>
       <div class="row" style="align-items:center">
         <button type="button" class="btn btn-primary" id="checkin-btn">I'm ready for bed</button>
         <button type="button" class="text-link" id="checkin-undo" hidden>Undo</button>
       </div>
+      <div class="row" style="align-items:center">
+        <button type="button" class="btn btn-ghost" id="checkin-share">Challenge a friend</button>
+      </div>
+      <p class="small muted" id="checkin-share-note" aria-live="polite" style="overflow-wrap:anywhere"></p>
+      <p class="small muted">Sends a message with your number of nights this week and a link. Nothing else is shared.</p>
       <p class="small muted">Saved on this device only. A new week starts every Monday. Each check-in earns a star in your <a href="day.html">after-school planner</a>.</p>
     </section>
 
@@ -88,6 +94,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js?v=13"></script>
+<script src="js/app.js?v=14"></script>
 </body>
 </html>

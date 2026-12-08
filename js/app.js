@@ -449,11 +449,27 @@ function initCheckin() {
   const tonight = () => { const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0); return d; };
   const NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   let nights = store.get("checkins", []);
+  let done = 0, weekKey = "";
+
+  // A friend's link carries only their number of nights (?beat=4). Keep it for this week.
+  const beat = new URLSearchParams(location.search).get("beat");
+  const paintRival = () => {
+    const box = $("#challenge"), rival = store.get("rival", null);
+    if (!rival || rival.week !== weekKey) { box.hidden = true; return; }
+    const diff = rival.score - done;
+    const where = diff > 0 ? `You are at ${done}. Check in ${diff + 1} more nights to beat them.`
+      : diff === 0 ? `You are tied at ${done}. One more check-in puts you ahead.`
+      : `You are ahead with ${done}. Keep it going.`;
+    $("#challenge-text").innerHTML = `<strong>A friend checked in ${rival.score} of 7 nights this week.</strong> ${where}`;
+    box.hidden = false;
+  };
 
   function render() {
     const now = tonight(), nowKey = key(now);
     const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
-    let done = 0, html = "";
+    let html = "";
+    done = 0; weekKey = key(monday);
+    if (/^[0-7]$/.test(beat || "") && !render.seen) { store.set("rival", { score: Number(beat), week: weekKey }); render.seen = true; }
     NAMES.forEach((name, i) => {
       const d = new Date(monday); d.setDate(monday.getDate() + i);
       const k = key(d), hit = nights.includes(k);
@@ -467,10 +483,26 @@ function initCheckin() {
     btn.textContent = hitTonight ? "Checked in for tonight ✓" : "I'm ready for bed";
     btn.setAttribute("aria-pressed", hitTonight);
     $("#checkin-undo").hidden = !hitTonight;
+    paintRival();
   }
   const save = () => { nights = nights.sort().slice(-400); store.set("checkins", nights); render(); };
   btn.addEventListener("click", () => { const k = key(tonight()); if (!nights.includes(k)) { nights.push(k); save(); } });
   $("#checkin-undo").addEventListener("click", () => { const k = key(tonight()); nights = nights.filter((n) => n !== k); save(); });
+  $("#challenge-clear").addEventListener("click", () => { store.set("rival", null); paintRival(); });
+
+  // Share this week's score: the phone's share sheet where there is one, otherwise copy the message.
+  $("#checkin-share").addEventListener("click", async () => {
+    const url = new URL("plan.html?beat=" + done, location.href).href;
+    const text = `I checked in for bed ${done} of 7 nights this week. Can you beat that?`;
+    const note = $("#checkin-share-note");
+    try {
+      if (navigator.share) { await navigator.share({ title: SITE_NAME, text, url }); note.textContent = ""; }
+      else { await navigator.clipboard.writeText(`${text} ${url}`); note.textContent = "Copied. Paste it into a chat with your friends."; }
+    } catch (err) {
+      if (err && err.name === "AbortError") return;   // they closed the share sheet
+      note.textContent = `Copy this and send it: ${text} ${url}`;
+    }
+  });
   render();
 }
 

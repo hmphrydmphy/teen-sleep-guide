@@ -445,3 +445,7 @@ button.text-link { background: none; border: 0; padding: 8px; cursor: pointer; f
   .nav a { padding: 0 6px; font-size: 13.5px; }
 }
 @media (min-width: 761px) and (max-width: 840px) { .brand > span { display: none; } }
+
+.challenge { font-size: 15px; }
+.challenge .text-link { min-height: 0; padding: 0 4px; }
+#checkin-share-note:empty { display: none; }
