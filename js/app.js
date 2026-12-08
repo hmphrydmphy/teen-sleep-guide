@@ -404,7 +404,7 @@ function initPlanner() {
         ? `Right now you get about <strong>${formatDuration(current)}</strong>, which is above the 8 to 10 hour range.`
         : `Right now you get about <strong>${formatDuration(current)}</strong>. You are already in the 8 to 10 hour range.`;
       stages.innerHTML = `<li><div class="stage is-goal"><span>Keep it steady</span><span>${formatTime(nowM)}</span></div></li>`;
-      note.textContent = "No shift needed. Keeping the same sleep and wake times every day, weekends too, is what matters now.";
+      note.textContent = "";
       store.set("plan", { wake: wake.value, now: now.value, step: step.value, stage: 0 });
       return;
     }
@@ -438,6 +438,41 @@ function initPlanner() {
 }
 
 /* ---------- Checklists (reset each day) ---------- */
+/* ---------- Bedtime check-in (this week's tracker) ---------- */
+function initCheckin() {
+  const btn = $("#checkin-btn");
+  if (!btn) return;
+  const pad = (n) => String(n).padStart(2, "0");
+  const key = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  // A check-in after midnight (before 5 AM) still counts for the night before.
+  const tonight = () => { const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0); return d; };
+  const NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  let nights = store.get("checkins", []);
+
+  function render() {
+    const now = tonight(), nowKey = key(now);
+    const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
+    let done = 0, html = "";
+    NAMES.forEach((name, i) => {
+      const d = new Date(monday); d.setDate(monday.getDate() + i);
+      const k = key(d), hit = nights.includes(k);
+      if (hit) done++;
+      const state = hit ? "checked in" : k === nowKey ? "tonight" : k < nowKey ? "missed" : "coming up";
+      html += `<li class="${hit ? "is-hit" : ""}${k === nowKey ? " is-today" : ""}"><span class="week-dot" aria-hidden="true">${hit ? "✓" : ""}</span><span>${name}</span><span class="sr-only">: ${state}</span></li>`;
+    });
+    $("#checkin-week").innerHTML = html;
+    $("#checkin-count").textContent = `${done} of 7 nights this week`;
+    const hitTonight = nights.includes(nowKey);
+    btn.textContent = hitTonight ? "Checked in for tonight ✓" : "I'm ready for bed";
+    btn.setAttribute("aria-pressed", hitTonight);
+    $("#checkin-undo").hidden = !hitTonight;
+  }
+  const save = () => { nights = nights.sort().slice(-60); store.set("checkins", nights); render(); };
+  btn.addEventListener("click", () => { const k = key(tonight()); if (!nights.includes(k)) { nights.push(k); save(); } });
+  $("#checkin-undo").addEventListener("click", () => { const k = key(tonight()); nights = nights.filter((n) => n !== k); save(); });
+  render();
+}
+
 function initChecklists() {
   $$(".checklist[data-key]").forEach((list) => {
     const key = "check:" + list.dataset.key;
@@ -491,5 +526,6 @@ initLearn();
 initChecks();
 initQuiz();
 initPlanner();
+initCheckin();
 initChecklists();
 initBreath();

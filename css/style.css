@@ -387,3 +387,13 @@ h3 { font-size: 1.15rem; }
   .side-nav a { background: color-mix(in srgb, var(--card) 85%, transparent); }
 }
 @media (max-width: 385px) { .brand-pre { display: none; } }
+
+/* ---------- Bedtime check-in ---------- */
+.week { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.week li { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.week-dot { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line-strong); display: grid; place-items: center; font-size: 16px; font-weight: 700; }
+.week li.is-today { color: var(--text); font-weight: 600; }
+.week li.is-today .week-dot { border-color: var(--accent-text); }
+.week li.is-hit .week-dot { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+button.text-link { background: none; border: 0; padding: 8px; cursor: pointer; font: inherit; font-weight: 600; color: var(--accent-text); text-decoration: underline; }
+@media (max-width: 385px) { .week-dot { width: 30px; height: 30px; } }
