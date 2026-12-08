@@ -485,7 +485,7 @@ function initCheckin() {
     $("#checkin-undo").hidden = !hitTonight;
     paintRival();
   }
-  const save = () => { nights = nights.sort().slice(-400); store.set("checkins", nights); render(); };
+  const save = () => { nights = nights.sort().slice(-400); store.set("checkins", nights); render(); paintBuddies(); };
   btn.addEventListener("click", () => { const k = key(tonight()); if (!nights.includes(k)) { nights.push(k); save(); } });
   $("#checkin-undo").addEventListener("click", () => { const k = key(tonight()); nights = nights.filter((n) => n !== k); save(); });
   $("#challenge-clear").addEventListener("click", () => { store.set("rival", null); paintRival(); });
@@ -504,6 +504,82 @@ function initCheckin() {
     }
   });
   render();
+}
+
+/* ---------- Sleep buddy: a character that reacts to your check-ins ---------- */
+const BUDDY_COLORS = [["gold", "#F6C766"], ["lavender", "#B9A7F5"], ["mint", "#8FDDB8"], ["peach", "#F7A98B"]];
+const BUDDY_ITEMS = [["none", "Nothing", 0], ["cap", "Nightcap", 3], ["scarf", "Scarf", 6], ["glasses", "Glasses", 10], ["crown", "Star crown", 15]];
+const BUDDY_MOODS = [[5, "rested", "is well rested"], [2, "waking", "is waking up"], [0, "sleepy", "is sleepy"]];
+
+const totalStars = () => store.get("checkins", []).length + (store.get("rewards", { days: [] }).days || []).length;
+// Check-ins since Monday. A check-in before 5 AM belongs to the night before.
+function weekCheckins() {
+  const d = new Date(); if (d.getHours() < 5) d.setDate(d.getDate() - 1); d.setHours(12, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  const monday = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return store.get("checkins", []).filter((k) => k >= monday).length;
+}
+const getBuddy = () => Object.assign({ name: "Luna", color: "gold", item: "none" }, store.get("buddy", {}));
+
+function buddySVG(buddy, mood) {
+  const INK = "#1B1B3A";
+  const fill = (BUDDY_COLORS.find(([id]) => id === buddy.color) || BUDDY_COLORS[0])[1];
+  const eyes = {
+    sleepy: `<path d="M40 62q6 5 12 0M68 62q6 5 12 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+    waking: `<ellipse cx="46" cy="62" rx="5" ry="3" fill="${INK}"/><ellipse cx="74" cy="62" rx="5" ry="3" fill="${INK}"/>`,
+    rested: `<circle cx="46" cy="61" r="5.5" fill="${INK}"/><circle cx="74" cy="61" r="5.5" fill="${INK}"/><circle cx="48" cy="59" r="1.8" fill="#fff"/><circle cx="76" cy="59" r="1.8" fill="#fff"/>`,
+  }[mood];
+  const mouth = {
+    sleepy: `<circle cx="60" cy="80" r="3.5" fill="${INK}"/><text x="92" y="34" font-size="15" font-weight="700" fill="currentColor" font-family="Inter, sans-serif">z</text><text x="102" y="22" font-size="11" font-weight="700" fill="currentColor" font-family="Inter, sans-serif">z</text>`,
+    waking: `<path d="M53 80q7 3 14 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+    rested: `<path d="M49 77q11 12 22 0" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+  }[mood];
+  const item = {
+    none: "",
+    cap: `<polygon points="31,40 89,40 100,10" fill="#5B6BD6"/><path d="M31 40Q60 31 89 40" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="10" r="6" fill="#fff"/>`,
+    scarf: `<path d="M31 91Q60 104 89 91" fill="none" stroke="#E0574F" stroke-width="9" stroke-linecap="round"/><rect x="70" y="94" width="9" height="17" rx="3" fill="#E0574F"/>`,
+    glasses: `<g fill="rgba(255,255,255,.35)" stroke="${INK}" stroke-width="2.5"><circle cx="46" cy="62" r="10"/><circle cx="74" cy="62" r="10"/><path d="M56 62h8" fill="none"/></g>`,
+    crown: `<polygon points="40,33 43,12 52,25 60,8 68,25 77,12 80,33" fill="#F6C766" stroke="#B9831F" stroke-width="2" stroke-linejoin="round"/>`,
+  }[buddy.item] || "";
+  return `<svg viewBox="0 0 120 120" aria-hidden="true">
+    <ellipse cx="46" cy="107" rx="10" ry="5" fill="${fill}" opacity=".75"/><ellipse cx="74" cy="107" rx="10" ry="5" fill="${fill}" opacity=".75"/>
+    <circle cx="60" cy="66" r="40" fill="${fill}"/>
+    <circle cx="38" cy="75" r="5" fill="#F0786F" opacity=".5"/><circle cx="82" cy="75" r="5" fill="#F0786F" opacity=".5"/>
+    ${eyes}${mouth}${item}</svg>`;
+}
+
+// Draw the buddy everywhere it appears, and refresh the dress-up controls if they are on the page.
+function paintBuddies() {
+  const buddy = getBuddy(), week = weekCheckins(), stars = totalStars();
+  const [, mood, phrase] = BUDDY_MOODS.find(([min]) => week >= min);
+  const name = escapeHTML(buddy.name || "Luna");
+  $$("[data-buddy]").forEach((el) => {
+    el.innerHTML = `<div class="buddy-art">${buddySVG(buddy, mood)}</div>
+      <p class="buddy-line"><strong>${name} ${phrase}.</strong> ${week} check-in${week === 1 ? "" : "s"} this week. ${week >= 5 ? "Keep it up." : `${name} perks up at ${week < 2 ? 2 : 5}.`}</p>`;
+  });
+  $$("#buddy-items button").forEach((b) => {
+    const need = Number(b.dataset.need), locked = stars < need;
+    b.disabled = locked;
+    b.setAttribute("aria-pressed", b.dataset.item === buddy.item);
+    b.textContent = locked ? `${b.dataset.label} · ${need} stars` : b.dataset.label;
+  });
+  $$("#buddy-colors button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.color === buddy.color));
+}
+
+function initBuddy() {
+  const colors = $("#buddy-colors");
+  if (colors) {
+    const name = $("#buddy-name");
+    const set = (change) => { store.set("buddy", Object.assign(getBuddy(), change)); paintBuddies(); };
+    name.value = getBuddy().name;
+    name.addEventListener("input", () => set({ name: name.value.trim().slice(0, 12) || "Luna" }));
+    colors.innerHTML = BUDDY_COLORS.map(([id, hex]) => `<button type="button" class="swatch" data-color="${id}" style="background:${hex}" aria-label="${id}"></button>`).join("");
+    colors.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) set({ color: b.dataset.color }); });
+    const items = $("#buddy-items");
+    items.innerHTML = BUDDY_ITEMS.map(([id, label, need]) => `<button type="button" class="chip-btn" data-item="${id}" data-label="${label}" data-need="${need}"></button>`).join("");
+    items.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) set({ item: b.dataset.item }); });
+  }
+  paintBuddies();
 }
 
 /* ---------- After-school planner, stars and break passes ---------- */
@@ -578,6 +654,7 @@ function initDay() {
     $("#star-note").textContent = `${STARS_PER_PASS - into} more star${STARS_PER_PASS - into === 1 ? "" : "s"} until your next break pass.`;
     $("#pass-btn").disabled = passes < 1;
     save();
+    paintBuddies();
   }
 
   form.addEventListener("submit", (e) => {
@@ -669,6 +746,7 @@ initChecks();
 initQuiz();
 initPlanner();
 initCheckin();
+initBuddy();
 initDay();
 initChecklists();
 initBreath();

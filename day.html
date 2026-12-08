@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sleep:theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body data-page="day">
 <a class="skip" href="#main">Skip to content</a>
@@ -46,6 +46,17 @@
       </div>
       <div class="row"><button type="submit" class="btn btn-primary">Add to tonight</button></div>
     </form>
+
+    <section class="card stack" style="gap:14px">
+      <h2 style="font-size:1.25rem">Your sleep buddy</h2>
+      <div class="buddy" data-buddy aria-live="polite"></div>
+      <div class="task-fields">
+        <label class="task-name">Name<input id="buddy-name" type="text" maxlength="12" autocomplete="off"></label>
+      </div>
+      <div><div class="field-label" style="margin-bottom:8px">Colour</div><div class="row" id="buddy-colors"></div></div>
+      <div><div class="field-label" style="margin-bottom:8px">Wearing</div><div class="row" id="buddy-items" style="gap:8px"></div></div>
+      <p class="small muted">Your buddy wakes up as you check in for bed during the week. Stars unlock things to wear.</p>
+    </section>
 
     <section class="card stack" style="gap:12px">
       <h2 style="font-size:1.25rem">Stars and break passes</h2>
@@ -76,6 +87,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js?v=14"></script>
+<script src="js/app.js?v=15"></script>
 </body>
 </html>

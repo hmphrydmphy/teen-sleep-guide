@@ -449,3 +449,16 @@ button.text-link { background: none; border: 0; padding: 8px; cursor: pointer; f
 .challenge { font-size: 15px; }
 .challenge .text-link { min-height: 0; padding: 0 4px; }
 #checkin-share-note:empty { display: none; }
+
+/* ---------- Sleep buddy ---------- */
+.buddy { display: flex; align-items: center; gap: 16px; }
+.buddy-art { width: 120px; flex-shrink: 0; color: var(--muted); }
+.buddy-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.buddy-line { font-size: 15.5px; line-height: 1.45; color: var(--muted); }
+.buddy-line strong { display: block; color: var(--text); font: 700 1.15rem/1.3 var(--display); margin-bottom: 2px; }
+.buddy-small .buddy-art { width: 76px; }
+.swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; outline-offset: 2px; }
+.swatch[aria-pressed="true"] { border-color: var(--bg); box-shadow: 0 0 0 3px var(--text); }
+.chip-btn { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font: 500 14.5px Inter, sans-serif; cursor: pointer; }
+.chip-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.chip-btn:disabled { opacity: .55; cursor: not-allowed; border-style: dashed; }
