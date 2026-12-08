@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script>try{var t=localStorage.getItem("sleep:theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body data-page="plan">
 <a class="skip" href="#main">Skip to content</a>
@@ -65,6 +65,19 @@
       <p class="small muted">Saved on this device only. A new week starts every Monday. Each check-in earns a star in your <a href="day.html">after-school planner</a>, where you can also dress up your buddy.</p>
     </section>
 
+    <section class="card stack" style="gap:12px">
+      <h2 style="font-size:1.25rem">Reminders</h2>
+      <p id="remind-times"></p>
+      <div class="row">
+        <button type="button" class="btn btn-primary" id="remind-btn">Turn on reminders</button>
+        <button type="button" class="btn btn-ghost" id="remind-test">Show me a test</button>
+      </div>
+      <p class="small" id="remind-status" aria-live="polite"></p>
+      <p class="small muted">These only work while this site is open in your browser. For a reminder that works every night, add it to your phone's calendar.</p>
+      <div class="row"><button type="button" class="btn btn-ghost" id="remind-cal">Add to my calendar</button></div>
+      <p class="small muted">Downloads a daily wind-down event with an alert. If you change your bedtime, delete the old event and add it again.</p>
+    </section>
+
     <section class="card">
       <h2 style="font-size:1.25rem;margin-bottom:8px">Daily anchors</h2>
       <div class="checklist" data-key="anchors">
@@ -95,6 +108,6 @@
 
 <footer id="site-footer"></footer>
 </div>
-<script src="js/app.js?v=15"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

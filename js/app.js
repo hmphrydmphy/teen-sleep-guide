@@ -692,6 +692,100 @@ function initDay() {
   render();
 }
 
+/* ---------- Reminders: a nudge while the site is open, plus a calendar file ---------- */
+function showToast(title, body) {
+  let toast = $("#toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "toast"; toast.className = "toast"; toast.setAttribute("role", "status");
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<div><strong>${escapeHTML(title)}</strong><span>${escapeHTML(body)}</span></div><button type="button" class="icon-btn" aria-label="Dismiss">✕</button>`;
+  $("button", toast).addEventListener("click", () => toast.remove());
+}
+
+function notify(title, body) {
+  showToast(title, body);
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body, icon: "favicon.svg" }); }
+  catch { /* some phones only allow notifications from an installed app */ }
+}
+
+function reminderTimes() {
+  const bed = plannedBedtime();
+  return [
+    ["wind", wrapDay(bed - WIND_DOWN), "Time to wind down", `Phone away and lights dim. Bedtime is ${formatTime(bed)}.`],
+    ["bed", bed, "Bedtime", "Head to bed, and tap I'm ready for bed to check in."],
+  ];
+}
+
+function initReminders() {
+  // The check runs on every page, so a reminder shows wherever the site is open.
+  const tick = () => {
+    const state = store.get("remind", { on: false, fired: {} });
+    if (!state.on) return;
+    const d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+    reminderTimes().forEach(([id, at, title, body]) => {
+      const late = wrapDay(mins - at), stamp = `${localDay()}:${at}`;
+      if (late <= 10 && state.fired[id] !== stamp) {
+        state.fired[id] = stamp;
+        store.set("remind", state);
+        notify(title, body);
+      }
+    });
+  };
+  tick();
+  setInterval(tick, 20000);
+
+  const btn = $("#remind-btn");
+  if (!btn) return;
+  const paint = () => {
+    const state = store.get("remind", { on: false, fired: {} });
+    const [wind, bed] = reminderTimes();
+    $("#remind-times").innerHTML = `Wind down at <strong>${formatTime(wind[1])}</strong>, bedtime at <strong>${formatTime(bed[1])}</strong>.`;
+    btn.textContent = state.on ? "Turn off reminders" : "Turn on reminders";
+    btn.setAttribute("aria-pressed", state.on);
+    const blocked = "Notification" in window && Notification.permission === "denied";
+    const granted = "Notification" in window && Notification.permission === "granted";
+    $("#remind-status").textContent = !state.on ? ""
+      : granted ? "On. You will get a notification while this site is open in your browser."
+      : blocked ? "On. Notifications are blocked in your browser, so the reminder shows on the page instead."
+      : "On. The reminder shows on the page while this site is open.";
+  };
+  btn.addEventListener("click", async () => {
+    const state = store.get("remind", { on: false, fired: {} });
+    state.on = !state.on;
+    store.set("remind", state);
+    if (state.on && "Notification" in window && Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch { /* ignore */ }
+    }
+    paint();
+  });
+  $("#remind-test").addEventListener("click", () => notify("Time to wind down", "This is what your reminder looks like."));
+
+  // A repeating calendar event with an alert works even when the site is closed.
+  $("#remind-cal").addEventListener("click", () => {
+    const [wind, bed] = reminderTimes(), d = new Date(), pad = (n) => String(n).padStart(2, "0");
+    const day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+    const stamp = d.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Teen Sleep Guide//EN", "BEGIN:VEVENT",
+      `UID:winddown-${d.getTime()}@teen-sleep-guide`, `DTSTAMP:${stamp}`,
+      `DTSTART:${day}T${pad(Math.floor(wind[1] / 60))}${pad(wind[1] % 60)}00`, `DURATION:PT${WIND_DOWN}M`, "RRULE:FREQ=DAILY",
+      "SUMMARY:Wind down for bed", `DESCRIPTION:Phone away and lights dim. Bedtime is ${formatTime(bed[1])}.`,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Wind down for bed", "TRIGGER:PT0M", "END:VALARM",
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+    a.download = "bedtime-reminder.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  // Keep the times in step with the planner above.
+  ["#wake", "#now", "#step"].forEach((id) => $(id) && $(id).addEventListener("change", () => setTimeout(paint, 0)));
+  if ($("#stages")) $("#stages").addEventListener("click", () => setTimeout(paint, 0));
+  paint();
+}
+
 function initChecklists() {
   $$(".checklist[data-key]").forEach((list) => {
     const key = "check:" + list.dataset.key;
@@ -747,6 +841,7 @@ initQuiz();
 initPlanner();
 initCheckin();
 initBuddy();
+initReminders();
 initDay();
 initChecklists();
 initBreath();

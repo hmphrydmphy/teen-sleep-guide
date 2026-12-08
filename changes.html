@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before and after · Teen Sleep Guide</title>
+<meta name="description" content="What changed on the site after the latest round of feedback.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sleep:theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=16">
+<style>
+  .change { display: flex; flex-direction: column; gap: 12px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .change h3 { font-size: 1.2rem; }
+  .where { font-size: 14px; color: var(--muted); }
+  .ba { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .ba { grid-template-columns: 1fr; } }
+  .ba > div { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; font-size: 15.5px; line-height: 1.55; }
+  .ba .tag { display: block; font-size: 12.5px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .ba .after { border-color: var(--line-strong); background: var(--card-2); }
+  .ba .after .tag { color: var(--accent-text); }
+  .ba ul { margin: 0; padding-left: 18px; }
+  .gone { text-decoration: line-through; color: var(--muted); }
+  .chip { display: inline-block; border: 1px solid var(--line-strong); border-radius: 10px; padding: 0 7px; font-size: 12.5px; color: var(--muted); }
+  .none { color: var(--muted); font-style: italic; }
+  .new-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .new-list .card { display: flex; flex-direction: column; gap: 8px; }
+  .new-list p { font-size: 15.5px; color: var(--muted); }
+</style>
+</head>
+<body data-page="changes">
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header id="site-header"></header>
+
+<main id="main">
+<div class="page-head">
+  <div class="eyebrow">Update of December 8, 2026</div>
+  <h1>Before and after</h1>
+  <p class="lead">Every change made from the latest round of feedback: seven edits to the wording, and six new features.</p>
+</div>
+
+<section>
+  <h2>Edits to the wording</h2>
+
+  <article class="change">
+    <h3>1. Chronic sleep deprivation</h3>
+    <p class="where">Learn, topic 2 · Two types · <a href="learn.html#topic-2">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span>Consistently not getting enough sleep over a long period. This is the more concerning type, because its effects can build up and get in the way of everyday life.</div>
+      <div class="after"><span class="tag">After</span><span class="none">No change. The page already said this, so the sentence was kept as it was.</span></div>
+    </div>
+  </article>
+
+  <article class="change">
+    <h3>2. Sources under "How it affects mental health"</h3>
+    <p class="where">Learn, topic 2 · <a href="learn.html#topic-2">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span><ul>
+        <li><strong>Mood changes.</strong> More irritability, frustration and emotional sensitivity. <span class="chip">source</span></li>
+        <li><strong>Anxiety.</strong> More difficulty managing stress and anxious feelings. <span class="chip">source</span></li>
+        <li><strong>Depressive symptoms.</strong> Poor sleep is associated with a greater likelihood of depressive symptoms. <span class="chip">source 1</span> <span class="chip">source 2</span></li>
+        <li><strong>Emotional regulation.</strong> It becomes harder to manage emotions and respond calmly. <span class="chip">source</span></li>
+        <li><strong>Concentration.</strong> Difficulty focusing, remembering information and finishing tasks. <span class="chip">source</span></li>
+      </ul></div>
+      <div class="after"><span class="tag">After</span><ul>
+        <li><strong>Mood changes.</strong> More irritability, frustration and emotional sensitivity.</li>
+        <li><strong>Anxiety.</strong> More difficulty managing stress and anxious feelings.</li>
+        <li><strong>Depressive symptoms.</strong> Poor sleep is associated with a greater likelihood of depressive symptoms.</li>
+        <li><strong>Emotional regulation.</strong> It becomes harder to manage emotions and respond calmly.</li>
+        <li><strong>Concentration.</strong> Difficulty focusing, remembering information and finishing tasks.</li>
+      </ul></div>
+    </div>
+    <p class="small muted">The small source links beside each point were removed. The full source list at the end of the topic is unchanged.</p>
+  </article>
+
+  <article class="change">
+    <h3>3. Sources under "How it affects physical health"</h3>
+    <p class="where">Learn, topic 2 · <a href="learn.html#topic-2">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span><ul>
+        <li><strong>Increased appetite.</strong> Sleep loss can influence the hormones involved in hunger and fullness. <span class="chip">source</span></li>
+        <li><strong>Metabolic changes.</strong> Chronic lack of sleep is associated with changes in how the body regulates blood sugar and uses energy. <span class="chip">source</span></li>
+        <li><strong>Physical fatigue.</strong> Low energy, exhaustion and reduced physical performance. <span class="chip">source</span></li>
+        <li><strong>Slow recovery.</strong> Sleep supports the body's recovery, including muscle repair and tissue maintenance. <span class="chip">source</span></li>
+      </ul></div>
+      <div class="after"><span class="tag">After</span><ul>
+        <li><strong>Increased appetite.</strong> Sleep loss can influence the hormones involved in hunger and fullness.</li>
+        <li><strong>Metabolic changes.</strong> Chronic lack of sleep is associated with changes in how the body regulates blood sugar and uses energy.</li>
+        <li><strong>Physical fatigue.</strong> Low energy, exhaustion and reduced physical performance.</li>
+        <li><strong>Slow recovery.</strong> Sleep supports the body's recovery, including muscle repair and tissue maintenance.</li>
+      </ul></div>
+    </div>
+    <p class="small muted">The other two points in this list (immune function and cardiovascular health) had no source link and did not change.</p>
+  </article>
+
+  <article class="change">
+    <h3>4. Closing note of topic 2</h3>
+    <p class="where">Learn, topic 2 · Why sleep matters for a growing body · <a href="learn.html#topic-2">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span>If you are struggling with your mood or your sleep, you do not have to sort it out alone. Talk to a parent, a school counselor or nurse, or a doctor.</div>
+      <div class="after"><span class="tag">After</span>Sleep is essential for more than feeling rested. It supports the body’s development, immune system, energy regulation, and overall physical health.</div>
+    </div>
+  </article>
+
+  <article class="change">
+    <h3>5. Slow breathing</h3>
+    <p class="where">Learn, topic 4 · Strategy 3 · <a href="learn.html#topic-4">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span><ul><li>Breathe in gently through your nose.</li><li>Slowly breathe out.</li><li>Relax your shoulders and jaw.</li><li>Repeat at a comfortable pace.</li></ul><p class="gone" style="margin-top:8px">No need to force your breathing or hold your breath.</p></div>
+      <div class="after"><span class="tag">After</span><ul><li>Breathe in gently through your nose.</li><li>Slowly breathe out.</li><li>Relax your shoulders and jaw.</li><li>Repeat at a comfortable pace.</li></ul></div>
+    </div>
+  </article>
+
+  <article class="change">
+    <h3>6. University students sentence</h3>
+    <p class="where">Learn, topic 5 · Introduction · <a href="learn.html#topic-5">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span>Sleeping in and hitting snooze are habits, and there is less research on them than on other parts of sleep. Most of the studies here involved university students.</div>
+      <div class="after"><span class="tag">After</span>Sleeping in and hitting snooze are habits, and there is less research on them than on other parts of sleep. <strong>Most of the studies here involved university students.</strong></div>
+    </div>
+  </article>
+
+  <article class="change">
+    <h3>7. Bedtime planner notes</h3>
+    <p class="where">Bedtime planner · Your gradual plan · <a href="plan.html">open</a></p>
+    <div class="ba">
+      <div><span class="tag">Before</span><p class="gone">No shift needed. Keeping the same sleep and wake times every day, weekends too, is what matters now.</p><p style="margin-top:8px" class="none">No source for the 15 and 30 minute steps.</p></div>
+      <div class="after"><span class="tag">After</span>Why small steps? Guidance for teens with a late body clock suggests going to bed 15 minutes earlier every few nights, instead of all at once. <a href="https://khpi.kidshealth.org/en/parent/1616.html">Nemours KidsHealth: Delayed sleep-wake phase disorder</a></div>
+    </div>
+    <p class="small muted">The source supports the 15 minute step. No source was found for the 30 minute option.</p>
+  </article>
+</section>
+
+<section class="section">
+  <h2>New features</h2>
+  <p class="muted" style="margin-bottom:20px">None of these existed before this update.</p>
+  <div class="new-list">
+    <a class="card" href="plan.html"><h3>Bedtime check-in</h3><p>An "I'm ready for bed" button with a Monday to Sunday tracker and a weekly count.</p></a>
+    <a class="card" href="day.html"><h3>After-school planner</h3><p>List homework and activities, see start and end times, and check whether it all fits before bed.</p></a>
+    <a class="card" href="day.html"><h3>Stars and break passes</h3><p>One star per check-in and per finished day. Every 5 stars gives a 15 minute break pass.</p></a>
+    <a class="card" href="plan.html"><h3>Challenge a friend</h3><p>Share the week's check-in count with a link. The friend sees the score to beat.</p></a>
+    <a class="card" href="day.html"><h3>Sleep buddy</h3><p>A character that wakes up as check-ins add up, with a name, four colours and items that stars unlock.</p></a>
+    <a class="card" href="plan.html"><h3>Reminders</h3><p>Wind-down and bedtime nudges while the site is open, plus a daily calendar event for the phone.</p></a>
+  </div>
+</section>
+</main>
+
+<footer id="site-footer"></footer>
+</div>
+<script src="js/app.js?v=16"></script>
+</body>
+</html>
