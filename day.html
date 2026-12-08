@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After-school planner · Teen Sleep Guide</title>
+<meta name="description" content="Fit homework and activities into your evening and still make your bedtime.">
+<meta name="theme-color" content="#0E1330" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F6F2FF" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="After-school planner · Teen Sleep Guide">
+<meta property="og:description" content="Fit homework and activities into your evening and still make your bedtime.">
+<meta property="og:image" content="https://hmphrydmphy.github.io/teen-sleep-guide/og-v2.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{var t=localStorage.getItem("sleep:theme");t=t?JSON.parse(t):(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="stylesheet" href="css/style.css?v=13">
+</head>
+<body data-page="day">
+<a class="skip" href="#main">Skip to content</a>
+<div class="wrap">
+<header id="site-header"></header>
+
+<main id="main">
+<div class="page-head">
+  <h1>After-school planner</h1>
+  <p class="lead">List tonight's homework and activities, and see if it all fits before bed.</p>
+</div>
+
+<div class="two-col">
+  <div class="stack">
+    <section class="row" style="gap:16px">
+      <div class="card field"><label for="day-start">I can start at</label><input id="day-start" type="time" value="16:00"></div>
+      <div class="card field"><span class="field-label">Tonight's bedtime</span><div class="field-value" id="day-bed"></div><a class="small" href="plan.html">From your bedtime planner</a></div>
+    </section>
+
+    <form class="card stack" id="task-form" style="gap:14px">
+      <h2 style="font-size:1.25rem">Add something</h2>
+      <div class="task-fields">
+        <label class="task-name">What is it?<input id="task-name" type="text" maxlength="60" placeholder="Math homework" autocomplete="off" required></label>
+        <label>Type<select id="task-type"><option>Homework</option><option>Study</option><option>Activity</option><option>Chore</option><option>Other</option></select></label>
+        <label>How long?<select id="task-mins"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="45">45 min</option><option value="60">1 hour</option><option value="90">1 h 30 min</option><option value="120">2 hours</option></select></label>
+      </div>
+      <div class="row"><button type="submit" class="btn btn-primary">Add to tonight</button></div>
+    </form>
+
+    <section class="card stack" style="gap:12px">
+      <h2 style="font-size:1.25rem">Stars and break passes</h2>
+      <div class="reward-row">
+        <div><div class="reward-num" id="star-count">0</div><div class="small muted">stars earned</div></div>
+        <div><div class="reward-num" id="pass-count">0</div><div class="small muted">break passes</div></div>
+      </div>
+      <div class="star-track" id="star-track" role="img"></div>
+      <p class="small muted" id="star-note" aria-live="polite"></p>
+      <div class="row"><button type="button" class="btn btn-ghost" id="pass-btn">Use a break pass</button></div>
+      <ul class="small muted reward-rules">
+        <li>1 star for each bedtime check-in.</li>
+        <li>1 star for each day you finish everything on your list.</li>
+        <li>Every 5 stars gives you a break pass: a 15 minute break you add to your evening.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="stack">
+    <h2>Tonight's plan</h2>
+    <p id="day-status" aria-live="polite"></p>
+    <ol class="tasks" id="tasks"></ol>
+    <p class="small muted">Your list starts fresh each day and is saved on this device only.</p>
+    <p class="small"><a href="learn.html#topic-2">Why homework and busy schedules cut into sleep</a></p>
+  </section>
+</div>
+</main>
+
+<footer id="site-footer"></footer>
+</div>
+<script src="js/app.js?v=13"></script>
+</body>
+</html>

@@ -42,6 +42,7 @@ const PAGES = [
   ["learn.html", "Learn", "learn"],
   ["clock.html", "My body clock", "clock"],
   ["plan.html", "Bedtime planner", "plan"],
+  ["day.html", "After school", "day"],
 ];
 const MOON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
 const MOON_SMALL = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>';
@@ -467,9 +468,118 @@ function initCheckin() {
     btn.setAttribute("aria-pressed", hitTonight);
     $("#checkin-undo").hidden = !hitTonight;
   }
-  const save = () => { nights = nights.sort().slice(-60); store.set("checkins", nights); render(); };
+  const save = () => { nights = nights.sort().slice(-400); store.set("checkins", nights); render(); };
   btn.addEventListener("click", () => { const k = key(tonight()); if (!nights.includes(k)) { nights.push(k); save(); } });
   $("#checkin-undo").addEventListener("click", () => { const k = key(tonight()); nights = nights.filter((n) => n !== k); save(); });
+  render();
+}
+
+/* ---------- After-school planner, stars and break passes ---------- */
+const STARS_PER_PASS = 5, PASS_MINUTES = 15, WIND_DOWN = 60;
+const localDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const escapeHTML = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Tonight's bedtime: the stage you marked in the bedtime planner, or its starting values.
+function plannedBedtime() {
+  const p = store.get("plan", null) || { wake: "06:30", now: "00:30", step: "15", stage: 0 };
+  const wakeM = toMinutes(p.wake), nowM = toMinutes(p.now), stepM = Number(p.step) || 15;
+  const current = wrapDay(wakeM - nowM);
+  if (current >= MIN_SLEEP) return nowM;
+  const count = Math.ceil((MIN_SLEEP - current) / stepM), i = Math.min(p.stage || 0, count - 1);
+  return wrapDay(i === count - 1 ? wakeM - MIN_SLEEP : nowM - (i + 1) * stepM);
+}
+
+function initDay() {
+  const list = $("#tasks");
+  if (!list) return;
+  const start = $("#day-start"), form = $("#task-form");
+  const saved = store.get("day", null);
+  let tasks = saved && saved.date === localDay() ? saved.tasks : [];
+  if (saved && saved.start) start.value = saved.start;
+  let rewards = store.get("rewards", { days: [], used: 0 });
+
+  const save = () => { store.set("day", { date: localDay(), start: start.value, tasks }); store.set("rewards", rewards); };
+  const real = () => tasks.filter((t) => !t.pass);
+
+  function render() {
+    const bed = plannedBedtime();
+    $("#day-bed").textContent = formatTime(bed);
+    const startM = toMinutes(start.value || "16:00");
+    const untilBed = wrapDay(bed - startM), limit = untilBed - WIND_DOWN;   // minutes from start
+
+    let at = 0, html = "";
+    tasks.forEach((t, i) => {
+      const from = formatTime(startM + at); at += t.mins;
+      html += `<li class="task${t.done ? " is-done" : ""}${t.pass ? " is-pass" : ""}${at > limit ? " is-late" : ""}">
+        ${t.pass ? '<span class="task-star" aria-hidden="true">★</span>' : `<input type="checkbox" data-done="${i}" aria-label="Done: ${escapeHTML(t.name)}"${t.done ? " checked" : ""}>`}
+        <div class="task-main"><strong>${escapeHTML(t.name)}</strong><span>${from} to ${formatTime(startM + at)} · ${t.pass ? "Break pass" : t.type}</span></div>
+        <button type="button" class="icon-btn" data-up="${i}" aria-label="Move ${escapeHTML(t.name)} earlier"${i ? "" : " disabled"}>↑</button>
+        <button type="button" class="icon-btn" data-del="${i}" aria-label="Remove ${escapeHTML(t.name)}">✕</button></li>`;
+    });
+    if (tasks.length) {
+      html += `<li class="task is-marker"><span class="task-star" aria-hidden="true">☾</span><div class="task-main"><strong>Wind down</strong><span>${formatTime(bed - WIND_DOWN)} · phone away, lights dim</span></div></li>
+        <li class="task is-marker"><span class="task-star" aria-hidden="true">☾</span><div class="task-main"><strong>Bedtime</strong><span>${formatTime(bed)}</span></div></li>`;
+    } else {
+      html = `<li class="task is-empty">Nothing here yet. Add your homework and activities to see how the evening fits.</li>`;
+    }
+    list.innerHTML = html;
+
+    const status = $("#day-status");
+    if (!tasks.length) status.textContent = "";
+    else if (at <= limit) status.innerHTML = `Everything fits. You finish at <strong>${formatTime(startM + at)}</strong>, with <strong>${limit - at ? formatDuration(limit - at) : "no time"}</strong> to spare before winding down at ${formatTime(bed - WIND_DOWN)}.`;
+    else if (at <= untilBed) status.innerHTML = `Tight. You finish at <strong>${formatTime(startM + at)}</strong>, which is <strong>${formatDuration(at - limit)}</strong> into your wind-down hour. Try shortening or moving something.`;
+    else status.innerHTML = `This runs <strong>${formatDuration(at - untilBed)}</strong> past your bedtime. Start earlier, shorten something or move it to another day.`;
+
+    // A day counts once every real task on the list is ticked.
+    const all = real(), day = localDay(), finished = all.length > 0 && all.every((t) => t.done);
+    const had = rewards.days.includes(day);
+    if (finished && !had) rewards.days.push(day);
+    if (!finished && had) rewards.days = rewards.days.filter((d) => d !== day);
+
+    const stars = store.get("checkins", []).length + rewards.days.length;
+    const passes = Math.max(0, Math.floor(stars / STARS_PER_PASS) - rewards.used);
+    const into = stars % STARS_PER_PASS;
+    $("#star-count").textContent = stars;
+    $("#pass-count").textContent = passes;
+    $("#star-track").innerHTML = Array.from({ length: STARS_PER_PASS }, (_, i) => `<span class="${i < into ? "is-lit" : ""}">★</span>`).join("");
+    $("#star-track").setAttribute("aria-label", `${into} of ${STARS_PER_PASS} stars toward your next break pass`);
+    $("#star-note").textContent = `${STARS_PER_PASS - into} more star${STARS_PER_PASS - into === 1 ? "" : "s"} until your next break pass.`;
+    $("#pass-btn").disabled = passes < 1;
+    save();
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = $("#task-name").value.trim();
+    if (!name) return;
+    tasks.push({ name, type: $("#task-type").value, mins: Number($("#task-mins").value), done: false });
+    $("#task-name").value = "";
+    $("#task-name").focus();
+    render();
+  });
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.del !== undefined) {
+      const [gone] = tasks.splice(Number(b.dataset.del), 1);
+      if (gone.pass) rewards.used = Math.max(0, rewards.used - 1);   // an unused pass comes back
+    } else if (b.dataset.up !== undefined) {
+      const i = Number(b.dataset.up);
+      [tasks[i - 1], tasks[i]] = [tasks[i], tasks[i - 1]];
+    }
+    render();
+  });
+  list.addEventListener("change", (e) => {
+    if (e.target.dataset.done === undefined) return;
+    tasks[Number(e.target.dataset.done)].done = e.target.checked;
+    render();
+  });
+  $("#pass-btn").addEventListener("click", () => {
+    rewards.used++;
+    tasks.push({ name: `${PASS_MINUTES} minute break`, type: "Break", mins: PASS_MINUTES, done: false, pass: true });
+    render();
+  });
+  start.addEventListener("change", render);
   render();
 }
 
@@ -527,5 +637,6 @@ initChecks();
 initQuiz();
 initPlanner();
 initCheckin();
+initDay();
 initChecklists();
 initBreath();
